@@ -16,7 +16,7 @@ HIDDEN = 640
 LOOP_SHAPE = (1, 1, 704)
 
 
-def unpack_loop(result, num_frames=68, *, stats=None, trace=None):
+def unpack_loop(result, num_frames=68, *, stats=None, trace=None, reuse_predictor=False):
     """Validate the bounded device trace, including the ten-symbol safety advance."""
     if num_frames != 68 or result.shape != LOOP_SHAPE or result.dtype != np.int32:
         raise ValueError("Expected the 68-frame XH2 decoder trace")
@@ -42,7 +42,9 @@ def unpack_loop(result, num_frames=68, *, stats=None, trace=None):
     if frame != end or frame < num_frames:
         raise RuntimeError("Incomplete XH2 decision trace")
     if stats is not None:
-        stats.update(predictions=count, decisions=count, dispatches=1, uploads=0, downloads=1)
+        # Initial call plus every emitted token that has a following decision.
+        predictions = 1 + len(tokens) - int(token != BLANK) if reuse_predictor else count
+        stats.update(predictions=predictions, decisions=count, dispatches=1, uploads=0, downloads=1)
     return tokens
 
 

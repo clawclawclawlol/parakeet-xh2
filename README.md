@@ -1,8 +1,11 @@
+Warning: truncated output (original token count: 5267)
+Total output lines: 215
+
 # Parakeet on the Tiiny Pocket
 
 This project runs NVIDIA Parakeet TDT 0.6B v3 on the Tiiny Pocket. Tinygrad schedules five XH2 programs from spectral input through the final greedy decision. The Pocket CPU prepares spectra and turns token IDs into text.
 
-For 5.42 seconds of speech, [30 warm runs](results/pocket-replay-v3.json) measured **60.41 ms** median PCM to text and 65.71 ms p95 on the Pocket. The [loopback HTTP benchmark](results/pocket-replay-http-v3.json) measured 62.47 ms median, including request processing. Both used CPU cores 0 and 11. See the [implementation plan](XH2-PLAN.md) for scope.
+For 5.42 seconds of speech, the [paired comparison](results/pocket-cached-predictor-v3.json) measured **59.62 ms** warm median PCM to text and 63.40 ms p95 with predictor caching. The separate [loopback HTTP benchmark](results/pocket-cached-http-v3.json) measured 62.78 ms median, including request processing. Both used CPU cores 0 and 11. See the [implementation plan](XH2-PLAN.md) for scope.
 
 ## Set up a fresh checkout
 
@@ -36,7 +39,7 @@ Run from the prepared checkout with the Pocket's temporary Python environment an
 bash run_pocket_full.sh
 ```
 
-[The launcher](run_pocket_full.sh) sends only Python source by default. It writes the most recent verified run to `results/pocket-full-latest.json`. If the Pocket's temporary files have expired, restore the prepared environment, then use `--reuse-build` to transfer the local model package. Use `--build` for a fresh build and deployment. The model package includes 1,360,050,496 bytes of XH2-formatted encoder weights. The device decoder adds 56,592,368 bytes including its own embedding table. The stripped encoder graph was 565,320 bytes including a 396,665-byte kernel. The source NeMo checkpoint uses a different tensor layout. The host SDK folds normalization, precomputes relative-position projections and packs the weights for the selected schedule.
+[The launcher](run_pocket_full.sh) sends only Python source by default. It writes the most recent verified run to `results/pocket-full-latest.json`. If the Pocket's temporary files have expired, restore the prepared environment, then use `--reuse-build` to transfer the local model package. Use `--build` for a fresh build and deployment. The model package includes 1,360,050,496 bytes of XH2-formatted encoder weights. The device decoder adds 55,922,304 bytes including its own embedding table. The stripped encoder graph was 565,320 bytes including a 396,665-byte kernel. The source NeMo checkpoint uses a different tensor layout. The host SDK folds normalization, precomputes relative-position projections and packs the weights for the selected schedule.
 
 Set `XH2_RUNS` to change the number of measured replays. The default is five. The prepared host and Pocket environments are described below. The package uses the fixed v3 checkpoint and a 541-frame mel input (86,560 through 86,719 samples at 16 kHz). The encoder masks seven padded frames out of 75. Other lengths require rebuilding the affected graphs. The FP16 spectral input has a range check that rejects loud inputs on overflow.
 
@@ -52,11 +55,33 @@ The five calls use one upload and one download. The upload contains 541 frames o
 
 Timing starts with PCM in memory and ends with the decoded string. The first call includes TinyJit capture and weight loading. Reversed audio checks that replay consumes fresh input. The launcher checks repeated tokens, transfer counts, model reuse and agreement with the saved Pocket CPU transcript. One clip cannot establish general recognition accuracy.
 
+### Reusing predictor state on XH2
+
+A blank leaves both the previous token and the committed LSTM state unchanged. The [device schedule](xh2_backend/tdt_loop.cpp) keeps the candidate state and its 640-channel projection in separate scratch buffers. The next frame reuses both until the decoder emits a token. The joint classifier runs for every decision. The [two argmax reductions](xh2_backend/build_loop.py) produce 16-bit indices inside XH2 and keep the original 32-bit trace format. Weight and activation precision are unchanged.
+
+[Thirty paired warm runs per input](results/pocket-cached-predictor-v3.json) alternated the order of the previous and current decoder on the same Pocket. Times include spectrum preparation through text formatting. All returned decision buffers matched. The previous loop ran the predictor once per decision.
+
+| Input | Decisions | Predictor calls now | Previous median | Current median | Current p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Speech | 33 | 30 | 61.87 ms | 59.62 ms | 63.40 ms |
+| Reversed | 51 | 12 | 72.73 ms | 59.97 ms | 64.13 ms |
+| Silence | 17 | 1 | 52.37 ms | 47.15 ms | 52.43 ms |
+| One-second circular shift | 35 | 31 | 62.72 ms | 61.65 ms | 65.77 ms |
+
+To repeat the comparison, save the previous decoder from commit `738bee2` as `full/previous-loop.hmm` with its sidecar `full/previous-loop.ports.json`. Build the current decoder with `python -m xh2_backend.build_loop` in the host compiler environment and deploy with `bash run_pocket_full.sh --loop-only`. Copy [compare_loops.py](compare_loops.py) to the prepared Pocket project and run there.
+
+```bash
+PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB="$PWD/tinygrad.db" \
+  taskset -c 0,11 venv/bin/python compare_loops.py full/previous-loop.hmm
+```
+
+The [extended check](check_loop.py) also matched the fused host loop on all 1,446 token and duration decisions across 41 test inputs. The timing and agreement results are limited to variants of one recording plus silence.
+
 ### Tinygrad replay
 
 [The runner](run_full.py) keeps a fixed input tensor for each serialized inference stream. It copies the spectrum into the existing XH2 allocation, runs the same TinyJit graph and copies the result into a fresh array. This relies on the pinned tinygrad allocator API. The graph still performs one upload and one download.
 
-The [paired replay test](results/pocket-replay-paired-v3.json) alternated the order for 48 pairs, after two warm-ups per path. Reusing the input and copying through the allocator reduced median PCM-to-text time from 66.05 to 60.75 ms (8.0%). P95 fell from 72.86 to 69.45 ms. The full decoder buffers matched. The first call of the separate 30-run test took 480.55 ms after 70.59 ms of setup.
+The [paired replay test](results/pocket-replay-paired-v3.json) alternated the order for 48 pairs, after two warm-ups per path. Reusing the input and copying through the allocator reduced median PCM-to-text time from 66.05 to 60.75 ms (8.0%). P95 fell from 72.86 to 69.45 ms. The full decoder buffers matched. The first call of the [earlier 30-run test](results/pocket-replay-v3.json) took 480.55 ms after 70.59 ms of setup.
 
 Run the following on the prepared host with the current model installed on the Pocket. CPU affinity applies to these processes only.
 
@@ -86,19 +111,7 @@ The runner prefers `loop` when available, then `fused`, then `split`. Pass `--de
 
 With the model deployed, load `nvidia/Parakeet-TDT-0.6B-V3` in Studio and run `bash run_pocket_full.sh --compare` from the prepared checkout. This uses the existing Tiiny CLI credential through SSH stdin. The [comparison client](compare_local.py) runs on the Pocket and uses only loopback IPs. Its temporary HTTP server exits with the test. The latest result goes to `results/pocket-local-latest.json`. Set `XH2_RUNS` to a positive multiple of six to change the default 30 rounds. Restore Studio's previous load state after testing.
 
-The current launcher compares Studio, fused and device loop when the loop is installed. The [earlier comparison](results/pocket-local-v3.json) used one 5.4187-second WAV, the same multipart body, a new loopback connection per call, two warm-ups per path and all six request orders five times each. The timer covered connection creation through JSON text extraction. All 90 measured transcripts matched the CPU baseline, including “Tinegrid”. Both XH2 decoders produced identical token IDs. Studio's local API includes its own routing and request processing. The XH2 test service accepts the specific benchmark request format. These are warm application latencies. Studio's internal compute time is unknown.
-
-| Local API on the Pocket | Median | Nearest-rank p95 |
-| --- | ---: | ---: |
-| Tiiny Studio | 608.74 ms | 652.59 ms |
-| XH2 with separate predictor and joint | 138.56 ms | 151.08 ms |
-| XH2 with fused decoder | 108.56 ms | 136.88 ms |
-
-The [earlier fused profile](results/pocket-fused-v3.json) measured 49.14 ms of decoder time, including 5.91 ms uploading and 7.30 ms downloading. The device loop removes all per-step host transfers.
-
-### Original split decoder measurements
-
-The [30 warm replays](results/pocket-full-v3.json) of the 5.4187-second clip matched the saved CPU transcript, including the same “Tinegrid” recognition error. The first call took 605.59 ms after 27.64 ms of setup. The median warm latency was 134.47 ms and nearest-rank p95 was 152.44 ms. The [first five-run trial](results/pocket-full-v3-initial.json) had a warm median of 135.74 ms.
+The current launcher compares Studio, fused and device loop when the loop is installed. The [earlier comparison](results/pocket-local-v3.json) used one 5.4187-second WAV, the same multipart body, a new loopback connection per call, two warm-ups per path and all six request orders five times each. The timer covered connection creation…267 tokens truncated… setup. The median warm latency was 134.47 ms and nearest-rank p95 was 152.44 ms. The [first five-run trial](results/pocket-full-v3-initial.json) had a warm median of 135.74 ms.
 
 | Stage | Warm median | Transfers per utterance |
 | --- | ---: | --- |

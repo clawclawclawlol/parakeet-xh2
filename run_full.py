@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from contextlib import nullcontext
+from functools import partial
 from pathlib import Path
 import statistics
 import sys
@@ -29,10 +30,10 @@ def stages(folder):
             (folder / "decoder-encode.hmm", (1, 75, 640))]
 
 
-def make_encoder(folder, *, loop=False):
+def make_encoder(folder, *, loop=False, loop_path=None):
     programs = [(p, shape, dtypes.half) for p, shape in stages(folder)]
     if loop:
-        programs.append((folder / "decoder-loop.hmm", LOOP_SHAPE, dtypes.int32))
+        programs.append((loop_path or folder / "decoder-loop.hmm", LOOP_SHAPE, dtypes.int32))
     schedule = [(p, shape, dtype, hashlib.sha256(p.read_bytes()).hexdigest()) for p, shape, dtype in programs]
 
     @TinyJit
@@ -46,9 +47,9 @@ def make_encoder(folder, *, loop=False):
     return encode
 
 
-def make_replay(folder, *, loop=False):
+def make_replay(folder, *, loop=False, loop_path=None):
     """Reuse one fixed tinygrad input per serialized inference stream."""
-    graph = make_encoder(folder, loop=loop)
+    graph = make_encoder(folder, loop=loop, loop_path=loop_path)
     shape = tuple(json.loads((folder / "features.ports.json").read_text())["shape"])
     # Bind once so repeat calls avoid creating and scheduling two tinygrad copy graphs.
     tensor = Tensor.empty(*shape, device="XH2", dtype=dtypes.half).realize()
@@ -114,7 +115,11 @@ def main():
                 "fused" if (folder / "decoder-step.hmm").is_file() else "split")
     loop = mode == "loop"
     replay = make_replay(folder, loop=loop)
-    context = nullcontext(unpack_loop) if loop else open_decoder(folder, projected=True, fused=mode == "fused")
+    if loop:
+        ports = json.loads((folder / "decoder-loop.ports.json").read_text())
+        context = nullcontext(partial(unpack_loop, reuse_predictor=ports.get("reuse_predictor", False)))
+    else:
+        context = open_decoder(folder, projected=True, fused=mode == "fused")
     with context as decode:
         setup_ms = (time.perf_counter() - start) * 1000
 

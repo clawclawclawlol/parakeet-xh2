@@ -40,6 +40,20 @@ class TestFull(unittest.TestCase):
         self.assertEqual(stats["dispatches"], 1)
         self.assertEqual(stats["uploads"], 0)
 
+    def test_predictor_reuse_counts(self):
+        raw = np.zeros(decoder.LOOP_SHAPE, dtype=np.int32)
+        words = raw.ravel()
+        words[:2] = 17, 68
+        words[2:19] = (4 << 16) | decoder.BLANK
+        stats = {}
+        decoder.unpack_loop(raw, stats=stats, reuse_predictor=True)
+        self.assertEqual(stats["predictions"], 1)
+        words[3] = words[18] = (4 << 16) | 42
+        self.assertEqual(decoder.unpack_loop(raw, stats=stats, reuse_predictor=True), [42, 42])
+        self.assertEqual(stats["predictions"], 2)
+        decoder.unpack_loop(raw, stats=stats)
+        self.assertEqual(stats["predictions"], 17)
+
     def test_loop_invalid_trace(self):
         raw = np.zeros(decoder.LOOP_SHAPE, dtype=np.int32)
         words = raw.ravel()

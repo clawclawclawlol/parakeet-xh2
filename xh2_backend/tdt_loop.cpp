@@ -8,16 +8,22 @@ HDPL_KEYWORD_DEVICE void sdk_entry(Context &ctx) {
   auto state = ctx.constantMemSpaces[initialSlot];
   auto output = reinterpret_cast<int32_t *>(outer[3]);
   bool leader = ctx.coreId == 0 && ctx.tileId == 0 && ctx.hartLogicId == 0;
-  // Redirect both step results into private GM. Only the decision trace leaves XH2.
-  uint64_t ports[] = {outer[0], outer[1], outer[2], scratch, scratch + 16384};
+  // Redirect all step results into private GM. Only the decision trace leaves XH2.
+  uint64_t ports[] = {outer[0], outer[1], outer[2], scratch, scratch + 16384, scratch + 20480};
   ctx.variableMemSpaces = ports;
-  FlowFrame call{ctx, {}, {true, true}};
+  FlowFrame call{ctx, {}, {true, true, true}};
   int count = 0, frame = 0, symbols = 0, last = blank;
+  bool predict = true;
   while (frame < frames && count < frames * limit) {
     call.values[0] = outer[0] + frame * 1280;
-    call.values[1] = embeddings + last * 1280;
-    call.values[2] = state;
-    sdk_invoke_0(reinterpret_cast<int64_t>(&call), 0, 0);
+    // A blank leaves the predictor inputs unchanged. Reuse its candidate
+    // state and projection, even for consecutive blanks and zero skips.
+    if (predict) {
+      call.values[1] = embeddings + last * 1280;
+      call.values[2] = state;
+      sdk_invoke_0(reinterpret_cast<int64_t>(&call), 0, 0);
+    }
+    sdk_invoke_1(reinterpret_cast<int64_t>(&call), 0, 0);
     // The block helper drains NPU commands before returning. All harts must
     // finish reading the decision before the next step reuses its buffer.
     device::invalidateDCache(ctx, ports[4], 8);
@@ -31,7 +37,8 @@ HDPL_KEYWORD_DEVICE void sdk_entry(Context &ctx) {
     }
     if (leader) output[2 + count] = token | (duration << 16);
     ++count;
-    if (token != blank) {
+    predict = token != blank;
+    if (predict) {
       last = token;
       state = ports[3];
       ports[3] = state == scratch ? scratch + 8192 : scratch;
