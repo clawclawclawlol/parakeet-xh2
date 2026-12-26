@@ -1,0 +1,23 @@
+{
+  "backend": "tinygrad with XH2 query projection",
+  "requested_device": "CPU:CLANG",
+  "actual_device": "CPU",
+  "model": "nvidia/parakeet-tdt-0.6b-v3",
+  "checkpoint": "parakeet-tdt-0.6b-v3.nemo",
+  "precision": "float32",
+  "jitbeam": "0",
+  "audio_file": "hello.wav",
+  "audio_duration_s": 5.4186875,
+  "model_load_s": 19.86783386499883,
+  "warmup_ms": [],
+  "measured_ms": [
+    21196.285242000158
+  ],
+  "median_ms": 21196.285242000158,
+  "median_real_time_factor": 3.9117009870010326,
+  "transcripts": [
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid."
+  ],
+  "query_calls": 1,
+  "xh2_dispatches": 2
+}

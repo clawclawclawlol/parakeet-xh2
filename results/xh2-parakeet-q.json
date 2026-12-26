@@ -1,0 +1,12 @@
+{
+  "device": "XH2:0",
+  "shape": [
+    1,
+    64,
+    1024
+  ],
+  "verified": true,
+  "mean_resident_input_run_ms": 0.31453100018552504,
+  "relative_rmse": 0.00012456049444153905,
+  "max_absolute_error": 0.0078125
+}

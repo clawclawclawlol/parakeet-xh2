@@ -1,0 +1,930 @@
+{
+  "model": "nvidia/Parakeet-TDT-0.6B-V3",
+  "wav_sha256": "a397111a314da1a2fb4e71e81aab8172cb1f79354cf96f8181368f352a4e2144",
+  "rounds": 30,
+  "timing": "Pocket loopback HTTP, new connection through JSON text, one request at a time",
+  "transcript": "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+  "xh2_tokens": [
+    1502,
+    363,
+    1413,
+    4870,
+    1471,
+    1361,
+    7950,
+    300,
+    385,
+    1447,
+    1388,
+    506,
+    393,
+    569,
+    4522,
+    7883,
+    1694,
+    3569,
+    291,
+    508,
+    4165,
+    5742,
+    1008,
+    431,
+    357,
+    281,
+    367,
+    2484,
+    7883
+  ],
+  "summary": {
+    "studio": {
+      "median_ms": 608.7437645,
+      "p95_ms": 652.592826
+    },
+    "split": {
+      "median_ms": 138.5596545,
+      "p95_ms": 151.080652,
+      "spectral_ms": 8.8293495,
+      "encoder_ms": 49.0575625,
+      "decoder_ms": 75.163724,
+      "pcm_ms": 134.7492395,
+      "calls": 63.0
+    },
+    "fused": {
+      "median_ms": 108.5559365,
+      "p95_ms": 136.883361,
+      "spectral_ms": 8.301322,
+      "encoder_ms": 48.429134000000005,
+      "decoder_ms": 49.617580000000004,
+      "pcm_ms": 105.6628375,
+      "calls": 33.0
+    }
+  },
+  "warmup": [
+    {
+      "backend": "studio",
+      "round": -2,
+      "http_ms": 574.778155
+    },
+    {
+      "backend": "split",
+      "round": -2,
+      "spectral_ms": 13.700869,
+      "encoder_ms": 529.301186,
+      "decoder_ms": 69.663262,
+      "pcm_ms": 612.665317,
+      "loads": 4,
+      "calls": 63,
+      "http_ms": 618.754398
+    },
+    {
+      "backend": "fused",
+      "round": -2,
+      "spectral_ms": 11.064726,
+      "encoder_ms": 45.809651,
+      "decoder_ms": 47.446249,
+      "pcm_ms": 104.320626,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 107.23056
+    },
+    {
+      "backend": "studio",
+      "round": -1,
+      "http_ms": 598.636136
+    },
+    {
+      "backend": "split",
+      "round": -1,
+      "spectral_ms": 9.9994,
+      "encoder_ms": 55.005827,
+      "decoder_ms": 85.983554,
+      "pcm_ms": 150.988781,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 153.513013
+    },
+    {
+      "backend": "fused",
+      "round": -1,
+      "spectral_ms": 9.95011,
+      "encoder_ms": 49.442949,
+      "decoder_ms": 43.022076,
+      "pcm_ms": 102.415135,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 105.818152
+    }
+  ],
+  "measurements": [
+    {
+      "backend": "studio",
+      "round": 0,
+      "http_ms": 598.517686
+    },
+    {
+      "backend": "fused",
+      "round": 0,
+      "spectral_ms": 6.863634,
+      "encoder_ms": 49.53541,
+      "decoder_ms": 44.368093,
+      "pcm_ms": 100.767137,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 103.381681
+    },
+    {
+      "backend": "split",
+      "round": 0,
+      "spectral_ms": 10.02726,
+      "encoder_ms": 49.098398,
+      "decoder_ms": 89.700242,
+      "pcm_ms": 148.8259,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 151.080652
+    },
+    {
+      "backend": "split",
+      "round": 1,
+      "spectral_ms": 8.774434,
+      "encoder_ms": 43.552059,
+      "decoder_ms": 75.183649,
+      "pcm_ms": 127.510142,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 129.341042
+    },
+    {
+      "backend": "studio",
+      "round": 1,
+      "http_ms": 632.901839
+    },
+    {
+      "backend": "fused",
+      "round": 1,
+      "spectral_ms": 9.276186,
+      "encoder_ms": 51.45999,
+      "decoder_ms": 50.000282,
+      "pcm_ms": 110.736458,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 117.323091
+    },
+    {
+      "backend": "fused",
+      "round": 2,
+      "spectral_ms": 9.87186,
+      "encoder_ms": 48.128732,
+      "decoder_ms": 48.611505,
+      "pcm_ms": 106.612097,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 108.891888
+    },
+    {
+      "backend": "studio",
+      "round": 2,
+      "http_ms": 619.06885
+    },
+    {
+      "backend": "split",
+      "round": 2,
+      "spectral_ms": 5.867,
+      "encoder_ms": 47.63743,
+      "decoder_ms": 85.114899,
+      "pcm_ms": 138.619329,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 140.85656
+    },
+    {
+      "backend": "split",
+      "round": 3,
+      "spectral_ms": 9.729519,
+      "encoder_ms": 48.092752,
+      "decoder_ms": 60.036033,
+      "pcm_ms": 117.858304,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 120.955619
+    },
+    {
+      "backend": "studio",
+      "round": 3,
+      "http_ms": 631.722584
+    },
+    {
+      "backend": "fused",
+      "round": 3,
+      "spectral_ms": 9.961421,
+      "encoder_ms": 55.180388,
+      "decoder_ms": 48.874076,
+      "pcm_ms": 114.015885,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 116.97102
+    },
+    {
+      "backend": "fused",
+      "round": 4,
+      "spectral_ms": 3.326347,
+      "encoder_ms": 44.088802,
+      "decoder_ms": 52.152963,
+      "pcm_ms": 99.568112,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 101.378011
+    },
+    {
+      "backend": "studio",
+      "round": 4,
+      "http_ms": 636.78019
+    },
+    {
+      "backend": "split",
+      "round": 4,
+      "spectral_ms": 9.627818,
+      "encoder_ms": 49.154228,
+      "decoder_ms": 75.221939,
+      "pcm_ms": 134.003985,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 137.931876
+    },
+    {
+      "backend": "studio",
+      "round": 5,
+      "http_ms": 594.220235
+    },
+    {
+      "backend": "split",
+      "round": 5,
+      "spectral_ms": 8.884265,
+      "encoder_ms": 44.346564,
+      "decoder_ms": 50.389973,
+      "pcm_ms": 103.620802,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 107.249891
+    },
+    {
+      "backend": "fused",
+      "round": 5,
+      "spectral_ms": 4.340212,
+      "encoder_ms": 45.030377,
+      "decoder_ms": 48.516665,
+      "pcm_ms": 97.887254,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 99.922684
+    },
+    {
+      "backend": "fused",
+      "round": 6,
+      "spectral_ms": 5.885959,
+      "encoder_ms": 49.225998,
+      "decoder_ms": 50.602905,
+      "pcm_ms": 105.714862,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 108.219985
+    },
+    {
+      "backend": "split",
+      "round": 6,
+      "spectral_ms": 9.99451,
+      "encoder_ms": 58.875147,
+      "decoder_ms": 76.200654,
+      "pcm_ms": 145.070311,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 147.687675
+    },
+    {
+      "backend": "studio",
+      "round": 6,
+      "http_ms": 600.377227
+    },
+    {
+      "backend": "studio",
+      "round": 7,
+      "http_ms": 549.169869
+    },
+    {
+      "backend": "split",
+      "round": 7,
+      "spectral_ms": 14.087831,
+      "encoder_ms": 60.339474,
+      "decoder_ms": 66.095493,
+      "pcm_ms": 140.522798,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 142.73579
+    },
+    {
+      "backend": "fused",
+      "round": 7,
+      "spectral_ms": 3.463168,
+      "encoder_ms": 43.441949,
+      "decoder_ms": 43.888401,
+      "pcm_ms": 90.793518,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 93.035389
+    },
+    {
+      "backend": "fused",
+      "round": 8,
+      "spectral_ms": 7.754159,
+      "encoder_ms": 45.458719,
+      "decoder_ms": 41.675361,
+      "pcm_ms": 94.888239,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 97.417821
+    },
+    {
+      "backend": "split",
+      "round": 8,
+      "spectral_ms": 9.319008,
+      "encoder_ms": 48.826966,
+      "decoder_ms": 67.573451,
+      "pcm_ms": 125.719425,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 128.230067
+    },
+    {
+      "backend": "studio",
+      "round": 8,
+      "http_ms": 563.029419
+    },
+    {
+      "backend": "split",
+      "round": 9,
+      "spectral_ms": 11.432027,
+      "encoder_ms": 45.015397,
+      "decoder_ms": 98.563337,
+      "pcm_ms": 155.010761,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 157.698225
+    },
+    {
+      "backend": "fused",
+      "round": 9,
+      "spectral_ms": 6.573153,
+      "encoder_ms": 51.44578,
+      "decoder_ms": 54.943257,
+      "pcm_ms": 112.96219,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 114.823259
+    },
+    {
+      "backend": "studio",
+      "round": 9,
+      "http_ms": 634.952382
+    },
+    {
+      "backend": "split",
+      "round": 10,
+      "spectral_ms": 4.159181,
+      "encoder_ms": 42.492704,
+      "decoder_ms": 55.878712,
+      "pcm_ms": 102.530597,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 104.875289
+    },
+    {
+      "backend": "fused",
+      "round": 10,
+      "spectral_ms": 27.312358,
+      "encoder_ms": 47.061477,
+      "decoder_ms": 41.265188,
+      "pcm_ms": 115.639023,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 118.87051
+    },
+    {
+      "backend": "studio",
+      "round": 10,
+      "http_ms": 579.102701
+    },
+    {
+      "backend": "studio",
+      "round": 11,
+      "http_ms": 639.272744
+    },
+    {
+      "backend": "fused",
+      "round": 11,
+      "spectral_ms": 5.570409,
+      "encoder_ms": 48.893306,
+      "decoder_ms": 44.795236,
+      "pcm_ms": 99.258951,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 101.591373
+    },
+    {
+      "backend": "split",
+      "round": 11,
+      "spectral_ms": 9.98336,
+      "encoder_ms": 54.383594,
+      "decoder_ms": 72.794208,
+      "pcm_ms": 137.161162,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 139.920046
+    },
+    {
+      "backend": "fused",
+      "round": 12,
+      "spectral_ms": 9.663249,
+      "encoder_ms": 55.773761,
+      "decoder_ms": 52.063443,
+      "pcm_ms": 117.500453,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 120.288217
+    },
+    {
+      "backend": "split",
+      "round": 12,
+      "spectral_ms": 10.255241,
+      "encoder_ms": 50.932347,
+      "decoder_ms": 84.971909,
+      "pcm_ms": 146.159497,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 149.423854
+    },
+    {
+      "backend": "studio",
+      "round": 12,
+      "http_ms": 619.964388
+    },
+    {
+      "backend": "split",
+      "round": 13,
+      "spectral_ms": 7.754079,
+      "encoder_ms": 50.127424,
+      "decoder_ms": 67.716241,
+      "pcm_ms": 125.597744,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 127.673534
+    },
+    {
+      "backend": "fused",
+      "round": 13,
+      "spectral_ms": 10.00512,
+      "encoder_ms": 53.988513,
+      "decoder_ms": 49.234878,
+      "pcm_ms": 113.228511,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 115.801634
+    },
+    {
+      "backend": "studio",
+      "round": 13,
+      "http_ms": 633.363615
+    },
+    {
+      "backend": "fused",
+      "round": 14,
+      "spectral_ms": 8.346742,
+      "encoder_ms": 51.004257,
+      "decoder_ms": 54.870477,
+      "pcm_ms": 114.221476,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 117.391273
+    },
+    {
+      "backend": "studio",
+      "round": 14,
+      "http_ms": 559.133901
+    },
+    {
+      "backend": "split",
+      "round": 14,
+      "spectral_ms": 5.544028,
+      "encoder_ms": 50.522675,
+      "decoder_ms": 68.782267,
+      "pcm_ms": 124.84897,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 127.411113
+    },
+    {
+      "backend": "split",
+      "round": 15,
+      "spectral_ms": 8.725664,
+      "encoder_ms": 48.142193,
+      "decoder_ms": 61.087858,
+      "pcm_ms": 117.955715,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 120.741229
+    },
+    {
+      "backend": "fused",
+      "round": 15,
+      "spectral_ms": 9.654779,
+      "encoder_ms": 51.278279,
+      "decoder_ms": 53.095098,
+      "pcm_ms": 114.028156,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 116.580288
+    },
+    {
+      "backend": "studio",
+      "round": 15,
+      "http_ms": 649.606378
+    },
+    {
+      "backend": "studio",
+      "round": 16,
+      "http_ms": 528.620178
+    },
+    {
+      "backend": "fused",
+      "round": 16,
+      "spectral_ms": 6.03819,
+      "encoder_ms": 45.972242,
+      "decoder_ms": 44.906507,
+      "pcm_ms": 96.916939,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 99.349861
+    },
+    {
+      "backend": "split",
+      "round": 16,
+      "spectral_ms": 9.592688,
+      "encoder_ms": 54.319754,
+      "decoder_ms": 76.034144,
+      "pcm_ms": 139.946586,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 143.502155
+    },
+    {
+      "backend": "studio",
+      "round": 17,
+      "http_ms": 580.61278
+    },
+    {
+      "backend": "fused",
+      "round": 17,
+      "spectral_ms": 8.255902,
+      "encoder_ms": 49.791621,
+      "decoder_ms": 61.664031,
+      "pcm_ms": 119.711554,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 123.059641
+    },
+    {
+      "backend": "split",
+      "round": 17,
+      "spectral_ms": 5.85238,
+      "encoder_ms": 49.016727,
+      "decoder_ms": 87.973244,
+      "pcm_ms": 142.842351,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 145.028892
+    },
+    {
+      "backend": "studio",
+      "round": 18,
+      "http_ms": 567.033132
+    },
+    {
+      "backend": "split",
+      "round": 18,
+      "spectral_ms": 7.192706,
+      "encoder_ms": 45.758131,
+      "decoder_ms": 72.704927,
+      "pcm_ms": 125.655764,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 129.457803
+    },
+    {
+      "backend": "fused",
+      "round": 18,
+      "spectral_ms": 5.669508,
+      "encoder_ms": 46.101903,
+      "decoder_ms": 53.839402,
+      "pcm_ms": 105.610813,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 107.559343
+    },
+    {
+      "backend": "split",
+      "round": 19,
+      "spectral_ms": 11.091236,
+      "encoder_ms": 47.59299,
+      "decoder_ms": 76.810268,
+      "pcm_ms": 135.494494,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 140.520149
+    },
+    {
+      "backend": "studio",
+      "round": 19,
+      "http_ms": 588.966442
+    },
+    {
+      "backend": "fused",
+      "round": 19,
+      "spectral_ms": 6.965765,
+      "encoder_ms": 50.282264,
+      "decoder_ms": 45.265478,
+      "pcm_ms": 102.513507,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 107.026751
+    },
+    {
+      "backend": "fused",
+      "round": 20,
+      "spectral_ms": 8.526653,
+      "encoder_ms": 47.449059,
+      "decoder_ms": 46.056963,
+      "pcm_ms": 102.032675,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 105.310021
+    },
+    {
+      "backend": "split",
+      "round": 20,
+      "spectral_ms": 9.90678,
+      "encoder_ms": 54.913118,
+      "decoder_ms": 75.143799,
+      "pcm_ms": 139.963697,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 142.442439
+    },
+    {
+      "backend": "studio",
+      "round": 20,
+      "http_ms": 561.838836
+    },
+    {
+      "backend": "fused",
+      "round": 21,
+      "spectral_ms": 5.590319,
+      "encoder_ms": 47.106098,
+      "decoder_ms": 51.114787,
+      "pcm_ms": 103.811204,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 107.623253
+    },
+    {
+      "backend": "studio",
+      "round": 21,
+      "http_ms": 614.367542
+    },
+    {
+      "backend": "split",
+      "round": 21,
+      "spectral_ms": 11.93195,
+      "encoder_ms": 48.863347,
+      "decoder_ms": 62.414635,
+      "pcm_ms": 123.209932,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 126.85789
+    },
+    {
+      "backend": "fused",
+      "round": 22,
+      "spectral_ms": 10.167781,
+      "encoder_ms": 48.729536,
+      "decoder_ms": 51.718891,
+      "pcm_ms": 110.616208,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 113.937105
+    },
+    {
+      "backend": "studio",
+      "round": 22,
+      "http_ms": 534.245167
+    },
+    {
+      "backend": "split",
+      "round": 22,
+      "spectral_ms": 8.548163,
+      "encoder_ms": 56.016522,
+      "decoder_ms": 79.841284,
+      "pcm_ms": 144.405969,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 147.321224
+    },
+    {
+      "backend": "studio",
+      "round": 23,
+      "http_ms": 620.906845
+    },
+    {
+      "backend": "split",
+      "round": 23,
+      "spectral_ms": 8.733804,
+      "encoder_ms": 57.997483,
+      "decoder_ms": 65.993233,
+      "pcm_ms": 132.72452,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 135.428604
+    },
+    {
+      "backend": "fused",
+      "round": 23,
+      "spectral_ms": 9.744859,
+      "encoder_ms": 50.264544,
+      "decoder_ms": 44.662295,
+      "pcm_ms": 104.671698,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 107.488463
+    },
+    {
+      "backend": "studio",
+      "round": 24,
+      "http_ms": 658.834626
+    },
+    {
+      "backend": "fused",
+      "round": 24,
+      "spectral_ms": 8.471003,
+      "encoder_ms": 48.026152,
+      "decoder_ms": 74.169045,
+      "pcm_ms": 130.6662,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 136.883361
+    },
+    {
+      "backend": "split",
+      "round": 24,
+      "spectral_ms": 7.491798,
+      "encoder_ms": 48.141572,
+      "decoder_ms": 51.742922,
+      "pcm_ms": 107.376292,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 109.305662
+    },
+    {
+      "backend": "split",
+      "round": 25,
+      "spectral_ms": 5.336797,
+      "encoder_ms": 46.501395,
+      "decoder_ms": 71.33739,
+      "pcm_ms": 123.175582,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 125.209962
+    },
+    {
+      "backend": "studio",
+      "round": 25,
+      "http_ms": 652.592826
+    },
+    {
+      "backend": "fused",
+      "round": 25,
+      "spectral_ms": 12.786365,
+      "encoder_ms": 47.894242,
+      "decoder_ms": 71.914763,
+      "pcm_ms": 132.59537,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 140.360719
+    },
+    {
+      "backend": "fused",
+      "round": 26,
+      "spectral_ms": 9.9692,
+      "encoder_ms": 53.44183,
+      "decoder_ms": 58.133214,
+      "pcm_ms": 121.544244,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 124.76068
+    },
+    {
+      "backend": "split",
+      "round": 26,
+      "spectral_ms": 7.361857,
+      "encoder_ms": 46.868507,
+      "decoder_ms": 76.939198,
+      "pcm_ms": 131.169562,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 133.951867
+    },
+    {
+      "backend": "studio",
+      "round": 26,
+      "http_ms": 523.986806
+    },
+    {
+      "backend": "studio",
+      "round": 27,
+      "http_ms": 647.934303
+    },
+    {
+      "backend": "split",
+      "round": 27,
+      "spectral_ms": 5.433337,
+      "encoder_ms": 52.240264,
+      "decoder_ms": 85.387101,
+      "pcm_ms": 143.060702,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 146.43428
+    },
+    {
+      "backend": "fused",
+      "round": 27,
+      "spectral_ms": 7.266296,
+      "encoder_ms": 46.928307,
+      "decoder_ms": 50.997628,
+      "pcm_ms": 105.192231,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 110.039156
+    },
+    {
+      "backend": "split",
+      "round": 28,
+      "spectral_ms": 9.692209,
+      "encoder_ms": 50.894657,
+      "decoder_ms": 77.438852,
+      "pcm_ms": 138.025718,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 140.4335
+    },
+    {
+      "backend": "fused",
+      "round": 28,
+      "spectral_ms": 8.059591,
+      "encoder_ms": 46.544595,
+      "decoder_ms": 45.732701,
+      "pcm_ms": 100.336887,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 102.856399
+    },
+    {
+      "backend": "studio",
+      "round": 28,
+      "http_ms": 603.119987
+    },
+    {
+      "backend": "split",
+      "round": 29,
+      "spectral_ms": 8.363972,
+      "encoder_ms": 50.650136,
+      "decoder_ms": 77.141419,
+      "pcm_ms": 136.155527,
+      "loads": 0,
+      "calls": 63,
+      "http_ms": 139.187433
+    },
+    {
+      "backend": "studio",
+      "round": 29,
+      "http_ms": 614.732166
+    },
+    {
+      "backend": "fused",
+      "round": 29,
+      "spectral_ms": 9.106327,
+      "encoder_ms": 47.65137,
+      "decoder_ms": 44.855667,
+      "pcm_ms": 101.613364,
+      "loads": 0,
+      "calls": 33,
+      "http_ms": 104.334127
+    }
+  ]
+}

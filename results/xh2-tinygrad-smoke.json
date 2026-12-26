@@ -1,0 +1,9 @@
+{
+  "device": "XH2:0",
+  "shape": [
+    1,
+    128
+  ],
+  "verified": true,
+  "mean_resident_input_run_ms": 0.20685159979620948
+}

@@ -1,0 +1,22 @@
+{
+  "backend": "TiinyOS store runtime, HTTP round trip over Wi-Fi",
+  "model": "nvidia/Parakeet-TDT-0.6B-V3",
+  "audio_file": "hello.wav",
+  "audio_duration_s": 5.4186875,
+  "warmup_ms": [
+    2208.246752998093,
+    621.8335250014206
+  ],
+  "measured_ms": [
+    637.0384360052412,
+    665.9796429958078,
+    629.4494209942059
+  ],
+  "median_ms": 637.0384360052412,
+  "median_real_time_factor": 0.117563235747631,
+  "transcripts": [
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid."
+  ]
+}

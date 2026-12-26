@@ -1,0 +1,28 @@
+{
+  "backend": "tinygrad",
+  "requested_device": "CPU:CLANG",
+  "actual_device": "CPU",
+  "model": "nvidia/parakeet-tdt-0.6b-v3",
+  "checkpoint": "parakeet-tdt-0.6b-v3.nemo",
+  "precision": "float32",
+  "jitbeam": "0",
+  "audio_file": "hello.wav",
+  "audio_duration_s": 5.4186875,
+  "model_load_s": 20.85043092399792,
+  "warmup_ms": [
+    20256.40465900142,
+    13612.883408000926
+  ],
+  "measured_ms": [
+    12928.660705998482,
+    12903.937172999576,
+    12933.330889998615
+  ],
+  "median_ms": 12928.660705998482,
+  "median_real_time_factor": 2.3859395298212864,
+  "transcripts": [
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid."
+  ]
+}

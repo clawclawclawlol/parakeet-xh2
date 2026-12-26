@@ -1,0 +1,37 @@
+{
+  "backend": "tinygrad with XH2 feed-forward residual and QKV projections",
+  "requested_device": "CPU:CLANG",
+  "actual_device": "CPU",
+  "model": "nvidia/parakeet-tdt-0.6b-v3",
+  "checkpoint": "parakeet-tdt-0.6b-v3.nemo",
+  "precision": "float32",
+  "jitbeam": "0",
+  "decoder_chunk_steps": 8,
+  "audio_file": "hello.wav",
+  "audio_duration_s": 5.4186875,
+  "model_load_s": 20.283637288997852,
+  "warmup_ms": [
+    20328.41917800033,
+    13721.1387440002
+  ],
+  "measured_ms": [
+    12944.444972999918,
+    12907.854928002052,
+    13049.026471999241
+  ],
+  "median_ms": 12944.444972999918,
+  "median_real_time_factor": 2.3888524615970046,
+  "transcripts": [
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+    "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid."
+  ],
+  "xh2_regions": {
+    "residual": "residual-75x2.hmm",
+    "qkv": "qkv-75x2.hmm"
+  },
+  "xh2_dispatches": 10,
+  "xh2_uploads": 5,
+  "xh2_downloads": 10,
+  "xh2_loads": 4
+}
