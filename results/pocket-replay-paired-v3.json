@@ -1,0 +1,599 @@
+{
+  "audio": "hello.wav",
+  "duration_s": 5.4186875,
+  "transcript": "The quick brown fox jumps over the lazy dog. Parakeet is now running on Tinegrid.",
+  "cpu_affinity": [
+    0,
+    11
+  ],
+  "summary": {
+    "original": {
+      "median_ms": 66.0483055,
+      "p95_ms": 72.858854,
+      "spectral_ms": 2.8203175
+    },
+    "reused_input": {
+      "median_ms": 60.748740999999995,
+      "p95_ms": 69.446965,
+      "spectral_ms": 2.8274475
+    }
+  },
+  "runs": [
+    {
+      "round": 0,
+      "path": "original",
+      "spectral_ms": 5.095914,
+      "total_ms": 69.445404
+    },
+    {
+      "round": 0,
+      "path": "reused_input",
+      "spectral_ms": 4.329632,
+      "total_ms": 61.574314
+    },
+    {
+      "round": 1,
+      "path": "reused_input",
+      "spectral_ms": 2.866127,
+      "total_ms": 60.813921
+    },
+    {
+      "round": 1,
+      "path": "original",
+      "spectral_ms": 4.998663,
+      "total_ms": 69.032093
+    },
+    {
+      "round": 2,
+      "path": "original",
+      "spectral_ms": 1.901275,
+      "total_ms": 61.236942
+    },
+    {
+      "round": 2,
+      "path": "reused_input",
+      "spectral_ms": 2.270436,
+      "total_ms": 58.928936
+    },
+    {
+      "round": 3,
+      "path": "reused_input",
+      "spectral_ms": 4.495312,
+      "total_ms": 61.754344
+    },
+    {
+      "round": 3,
+      "path": "original",
+      "spectral_ms": 2.405136,
+      "total_ms": 66.967617
+    },
+    {
+      "round": 4,
+      "path": "original",
+      "spectral_ms": 2.890048,
+      "total_ms": 65.406004
+    },
+    {
+      "round": 4,
+      "path": "reused_input",
+      "spectral_ms": 6.451607,
+      "total_ms": 63.873539
+    },
+    {
+      "round": 5,
+      "path": "reused_input",
+      "spectral_ms": 2.827488,
+      "total_ms": 61.337553
+    },
+    {
+      "round": 5,
+      "path": "original",
+      "spectral_ms": 2.839137,
+      "total_ms": 69.024023
+    },
+    {
+      "round": 6,
+      "path": "original",
+      "spectral_ms": 2.820147,
+      "total_ms": 63.725908
+    },
+    {
+      "round": 6,
+      "path": "reused_input",
+      "spectral_ms": 1.902695,
+      "total_ms": 58.815056
+    },
+    {
+      "round": 7,
+      "path": "reused_input",
+      "spectral_ms": 2.355317,
+      "total_ms": 59.041657
+    },
+    {
+      "round": 7,
+      "path": "original",
+      "spectral_ms": 2.268916,
+      "total_ms": 63.150507
+    },
+    {
+      "round": 8,
+      "path": "original",
+      "spectral_ms": 1.922215,
+      "total_ms": 62.504666
+    },
+    {
+      "round": 8,
+      "path": "reused_input",
+      "spectral_ms": 2.854058,
+      "total_ms": 60.683561
+    },
+    {
+      "round": 9,
+      "path": "reused_input",
+      "spectral_ms": 7.326889,
+      "total_ms": 65.031812
+    },
+    {
+      "round": 9,
+      "path": "original",
+      "spectral_ms": 5.946875,
+      "total_ms": 76.841793
+    },
+    {
+      "round": 10,
+      "path": "original",
+      "spectral_ms": 2.820488,
+      "total_ms": 69.622645
+    },
+    {
+      "round": 10,
+      "path": "reused_input",
+      "spectral_ms": 5.193254,
+      "total_ms": 63.024157
+    },
+    {
+      "round": 11,
+      "path": "reused_input",
+      "spectral_ms": 2.055566,
+      "total_ms": 58.922457
+    },
+    {
+      "round": 11,
+      "path": "original",
+      "spectral_ms": 2.041915,
+      "total_ms": 61.344262
+    },
+    {
+      "round": 12,
+      "path": "original",
+      "spectral_ms": 1.969716,
+      "total_ms": 61.909355
+    },
+    {
+      "round": 12,
+      "path": "reused_input",
+      "spectral_ms": 1.953335,
+      "total_ms": 58.218674
+    },
+    {
+      "round": 13,
+      "path": "reused_input",
+      "spectral_ms": 2.847538,
+      "total_ms": 60.622181
+    },
+    {
+      "round": 13,
+      "path": "original",
+      "spectral_ms": 5.568815,
+      "total_ms": 72.022841
+    },
+    {
+      "round": 14,
+      "path": "original",
+      "spectral_ms": 4.991184,
+      "total_ms": 68.641902
+    },
+    {
+      "round": 14,
+      "path": "reused_input",
+      "spectral_ms": 2.823598,
+      "total_ms": 60.13322
+    },
+    {
+      "round": 15,
+      "path": "reused_input",
+      "spectral_ms": 5.000413,
+      "total_ms": 62.699126
+    },
+    {
+      "round": 15,
+      "path": "original",
+      "spectral_ms": 1.883525,
+      "total_ms": 62.512916
+    },
+    {
+      "round": 16,
+      "path": "original",
+      "spectral_ms": 2.851198,
+      "total_ms": 65.379174
+    },
+    {
+      "round": 16,
+      "path": "reused_input",
+      "spectral_ms": 5.049103,
+      "total_ms": 62.373645
+    },
+    {
+      "round": 17,
+      "path": "reused_input",
+      "spectral_ms": 6.041316,
+      "total_ms": 63.209967
+    },
+    {
+      "round": 17,
+      "path": "original",
+      "spectral_ms": 2.852217,
+      "total_ms": 65.706604
+    },
+    {
+      "round": 18,
+      "path": "original",
+      "spectral_ms": 5.328504,
+      "total_ms": 68.243331
+    },
+    {
+      "round": 18,
+      "path": "reused_input",
+      "spectral_ms": 2.219435,
+      "total_ms": 60.233179
+    },
+    {
+      "round": 19,
+      "path": "reused_input",
+      "spectral_ms": 2.396726,
+      "total_ms": 62.079384
+    },
+    {
+      "round": 19,
+      "path": "original",
+      "spectral_ms": 2.868758,
+      "total_ms": 71.840251
+    },
+    {
+      "round": 20,
+      "path": "original",
+      "spectral_ms": 1.931795,
+      "total_ms": 61.229623
+    },
+    {
+      "round": 20,
+      "path": "reused_input",
+      "spectral_ms": 2.853037,
+      "total_ms": 60.871091
+    },
+    {
+      "round": 21,
+      "path": "reused_input",
+      "spectral_ms": 2.865358,
+      "total_ms": 60.014229
+    },
+    {
+      "round": 21,
+      "path": "original",
+      "spectral_ms": 1.922755,
+      "total_ms": 62.611686
+    },
+    {
+      "round": 22,
+      "path": "original",
+      "spectral_ms": 2.387366,
+      "total_ms": 63.135748
+    },
+    {
+      "round": 22,
+      "path": "reused_input",
+      "spectral_ms": 2.037115,
+      "total_ms": 60.1827
+    },
+    {
+      "round": 23,
+      "path": "reused_input",
+      "spectral_ms": 2.827407,
+      "total_ms": 59.199887
+    },
+    {
+      "round": 23,
+      "path": "original",
+      "spectral_ms": 3.63893,
+      "total_ms": 68.175371
+    },
+    {
+      "round": 24,
+      "path": "original",
+      "spectral_ms": 5.971496,
+      "total_ms": 68.642242
+    },
+    {
+      "round": 24,
+      "path": "reused_input",
+      "spectral_ms": 5.159564,
+      "total_ms": 63.184978
+    },
+    {
+      "round": 25,
+      "path": "reused_input",
+      "spectral_ms": 5.057323,
+      "total_ms": 61.996724
+    },
+    {
+      "round": 25,
+      "path": "original",
+      "spectral_ms": 2.350917,
+      "total_ms": 67.985501
+    },
+    {
+      "round": 26,
+      "path": "original",
+      "spectral_ms": 1.917215,
+      "total_ms": 61.520653
+    },
+    {
+      "round": 26,
+      "path": "reused_input",
+      "spectral_ms": 2.390736,
+      "total_ms": 62.770356
+    },
+    {
+      "round": 27,
+      "path": "reused_input",
+      "spectral_ms": 6.093706,
+      "total_ms": 67.064528
+    },
+    {
+      "round": 27,
+      "path": "original",
+      "spectral_ms": 2.980388,
+      "total_ms": 65.247943
+    },
+    {
+      "round": 28,
+      "path": "original",
+      "spectral_ms": 5.048994,
+      "total_ms": 74.496608
+    },
+    {
+      "round": 28,
+      "path": "reused_input",
+      "spectral_ms": 2.881688,
+      "total_ms": 67.7089
+    },
+    {
+      "round": 29,
+      "path": "reused_input",
+      "spectral_ms": 5.190763,
+      "total_ms": 65.108702
+    },
+    {
+      "round": 29,
+      "path": "original",
+      "spectral_ms": 2.830598,
+      "total_ms": 70.566088
+    },
+    {
+      "round": 30,
+      "path": "original",
+      "spectral_ms": 1.966585,
+      "total_ms": 63.146228
+    },
+    {
+      "round": 30,
+      "path": "reused_input",
+      "spectral_ms": 1.942915,
+      "total_ms": 61.158362
+    },
+    {
+      "round": 31,
+      "path": "reused_input",
+      "spectral_ms": 1.991616,
+      "total_ms": 58.833447
+    },
+    {
+      "round": 31,
+      "path": "original",
+      "spectral_ms": 2.345096,
+      "total_ms": 64.07158
+    },
+    {
+      "round": 32,
+      "path": "original",
+      "spectral_ms": 5.038143,
+      "total_ms": 69.161634
+    },
+    {
+      "round": 32,
+      "path": "reused_input",
+      "spectral_ms": 5.157633,
+      "total_ms": 63.406828
+    },
+    {
+      "round": 33,
+      "path": "reused_input",
+      "spectral_ms": 5.438595,
+      "total_ms": 71.2553
+    },
+    {
+      "round": 33,
+      "path": "original",
+      "spectral_ms": 2.046206,
+      "total_ms": 61.496654
+    },
+    {
+      "round": 34,
+      "path": "original",
+      "spectral_ms": 1.929995,
+      "total_ms": 68.107671
+    },
+    {
+      "round": 34,
+      "path": "reused_input",
+      "spectral_ms": 2.299556,
+      "total_ms": 59.284448
+    },
+    {
+      "round": 35,
+      "path": "reused_input",
+      "spectral_ms": 1.981255,
+      "total_ms": 59.731299
+    },
+    {
+      "round": 35,
+      "path": "original",
+      "spectral_ms": 1.962245,
+      "total_ms": 64.831992
+    },
+    {
+      "round": 36,
+      "path": "original",
+      "spectral_ms": 2.845828,
+      "total_ms": 66.390007
+    },
+    {
+      "round": 36,
+      "path": "reused_input",
+      "spectral_ms": 5.038963,
+      "total_ms": 69.446965
+    },
+    {
+      "round": 37,
+      "path": "reused_input",
+      "spectral_ms": 5.328584,
+      "total_ms": 70.196797
+    },
+    {
+      "round": 37,
+      "path": "original",
+      "spectral_ms": 2.669237,
+      "total_ms": 67.78404
+    },
+    {
+      "round": 38,
+      "path": "original",
+      "spectral_ms": 2.471867,
+      "total_ms": 65.563094
+    },
+    {
+      "round": 38,
+      "path": "reused_input",
+      "spectral_ms": 2.316996,
+      "total_ms": 58.473965
+    },
+    {
+      "round": 39,
+      "path": "reused_input",
+      "spectral_ms": 1.993285,
+      "total_ms": 58.405786
+    },
+    {
+      "round": 39,
+      "path": "original",
+      "spectral_ms": 2.840337,
+      "total_ms": 64.532281
+    },
+    {
+      "round": 40,
+      "path": "original",
+      "spectral_ms": 1.909505,
+      "total_ms": 62.004125
+    },
+    {
+      "round": 40,
+      "path": "reused_input",
+      "spectral_ms": 1.954765,
+      "total_ms": 59.078267
+    },
+    {
+      "round": 41,
+      "path": "reused_input",
+      "spectral_ms": 2.739627,
+      "total_ms": 60.464601
+    },
+    {
+      "round": 41,
+      "path": "original",
+      "spectral_ms": 2.839368,
+      "total_ms": 64.200031
+    },
+    {
+      "round": 42,
+      "path": "original",
+      "spectral_ms": 2.112456,
+      "total_ms": 68.989004
+    },
+    {
+      "round": 42,
+      "path": "reused_input",
+      "spectral_ms": 2.299666,
+      "total_ms": 59.242347
+    },
+    {
+      "round": 43,
+      "path": "reused_input",
+      "spectral_ms": 2.008335,
+      "total_ms": 60.44859
+    },
+    {
+      "round": 43,
+      "path": "original",
+      "spectral_ms": 1.919675,
+      "total_ms": 61.494933
+    },
+    {
+      "round": 44,
+      "path": "original",
+      "spectral_ms": 1.920135,
+      "total_ms": 68.749373
+    },
+    {
+      "round": 44,
+      "path": "reused_input",
+      "spectral_ms": 1.943765,
+      "total_ms": 58.172185
+    },
+    {
+      "round": 45,
+      "path": "reused_input",
+      "spectral_ms": 2.236896,
+      "total_ms": 59.691449
+    },
+    {
+      "round": 45,
+      "path": "original",
+      "spectral_ms": 5.664665,
+      "total_ms": 69.858046
+    },
+    {
+      "round": 46,
+      "path": "original",
+      "spectral_ms": 2.834357,
+      "total_ms": 66.811218
+    },
+    {
+      "round": 46,
+      "path": "reused_input",
+      "spectral_ms": 5.299384,
+      "total_ms": 67.461449
+    },
+    {
+      "round": 47,
+      "path": "reused_input",
+      "spectral_ms": 2.443226,
+      "total_ms": 58.979147
+    },
+    {
+      "round": 47,
+      "path": "original",
+      "spectral_ms": 4.741272,
+      "total_ms": 72.858854
+    }
+  ]
+}

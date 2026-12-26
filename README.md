@@ -2,7 +2,7 @@
 
 This project runs NVIDIA Parakeet TDT 0.6B v3 on the Tiiny Pocket. Tinygrad schedules five XH2 programs from spectral input through the final greedy decision. The Pocket CPU prepares spectra and turns token IDs into text.
 
-On the 5.42-second demo, moving the greedy decoder loop to XH2 reduced median local HTTP latency from **97.04 ms to 72.74 ms**. All three paths returned the same token IDs in 30 balanced rounds. See the [measurements](results/pocket-loop-v3.json) and [implementation plan](XH2-PLAN.md).
+For 5.42 seconds of speech, [30 warm runs](results/pocket-replay-v3.json) measured **60.41 ms** median PCM to text and 65.71 ms p95 on the Pocket. The [loopback HTTP benchmark](results/pocket-replay-http-v3.json) measured 62.47 ms median, including request processing. Both used CPU cores 0 and 11. See the [implementation plan](XH2-PLAN.md) for scope.
 
 ## Set up a fresh checkout
 
@@ -52,11 +52,27 @@ The five calls use one upload and one download. The upload contains 541 frames o
 
 Timing starts with PCM in memory and ends with the decoded string. The first call includes TinyJit capture and weight loading. Reversed audio checks that replay consumes fresh input. The launcher checks repeated tokens, transfer counts, model reuse and agreement with the saved Pocket CPU transcript. One clip cannot establish general recognition accuracy.
 
-### Device decoder benchmark
+### Tinygrad replay
+
+[The runner](run_full.py) keeps a fixed input tensor for each serialized inference stream. It copies the spectrum into the existing XH2 allocation, runs the same TinyJit graph and copies the result into a fresh array. This relies on the pinned tinygrad allocator API. The graph still performs one upload and one download.
+
+The [paired replay test](results/pocket-replay-paired-v3.json) alternated the order for 48 pairs, after two warm-ups per path. Reusing the input and copying through the allocator reduced median PCM-to-text time from 66.05 to 60.75 ms (8.0%). P95 fell from 72.86 to 69.45 ms. The full decoder buffers matched. The first call of the separate 30-run test took 480.55 ms after 70.59 ms of setup.
+
+Run the following on the prepared host with the current model installed on the Pocket. CPU affinity applies to these processes only.
+
+```bash
+XH2_CPU_LIST=0,11 bash run_pocket_full.sh --verify-replay
+XH2_CPU_LIST=0,11 XH2_RUNS=30 bash run_pocket_full.sh
+XH2_CPU_LIST=0,11 bash run_pocket_full.sh --compare-xh2
+```
+
+[Extended verification](check_loop.py) compared all 1,446 token and duration decisions against the fused decoder on 41 inputs, including changes in gain, time shifts, reversal, repetition and silence. All matched. These inputs are derived from a single recording and silence. The benchmark measures equivalence to the reference implementation and does not establish word error rate on new speech.
+
+### Earlier device decoder benchmark
 
 In the compiler environment, run `python -m xh2_backend.features` and `python -m xh2_backend.build_loop` to build the compact input and device decoder. Use `bash run_pocket_full.sh --loop-only` to add both to a Pocket with the fused model installed. [The check](check_loop.py) compares token and duration pairs against the fused path for speech, reversal, silence, a one-second circular shift and a repeat. The two paths agreed on all 169 decisions. An experimental HMFP8 decoder changed the shifted clip's tokens and was excluded.
 
-Run `bash run_pocket_full.sh --compare-xh2` to compare all three paths over loopback HTTP without Studio. The [30-round comparison](results/pocket-loop-v3.json) used all six orders equally and the same FFT preparation for each path. The PCM timer excludes HTTP and WAV parsing. Each row used the same 5.4187-second audio and text.
+Run `bash run_pocket_full.sh --compare-xh2` to compare all three paths over loopback HTTP without Studio. The [earlier 30-round comparison](results/pocket-loop-v3.json) before input reuse used all six orders equally and the same FFT preparation for each path. The PCM timer excludes HTTP and WAV parsing. Each row used the same 5.4187-second audio and text.
 
 | XH2 decoder | Decoder dispatches | Median PCM to text | Median HTTP | p95 HTTP |
 | --- | ---: | ---: | ---: | ---: |

@@ -18,7 +18,7 @@ from time import perf_counter_ns
 import wave
 
 import numpy as np
-from run_full import (register, Tensor, make_encoder, _spectral_inputs, spectral_params, load_nemo_meta,
+from run_full import (register, make_replay, _spectral_inputs, spectral_params, load_nemo_meta,
                       open_decoder, detokenize, Device, unpack_loop)
 
 MODEL = "nvidia/Parakeet-TDT-0.6B-V3"
@@ -91,11 +91,11 @@ def main():
     _, vocab = load_nemo_meta("parakeet-tdt-0.6b-v3.nemo")
     window, indices = spectral_params(folder)
     dev = Device["XH2"]
-    encode = make_encoder(folder)
+    encode = make_replay(folder)
     names = ("split" if args.xh2_only else "studio", "fused", "loop")
     if not args.xh2_only and not (folder / "decoder-loop.hmm").is_file():
         names = ("studio", "split", "fused")
-    encode_loop = make_encoder(folder, loop=True) if "loop" in names else None
+    encode_loop = make_replay(folder, loop=True) if "loop" in names else None
     warmup, measurements = [], []
     expected = expected_tokens = None
     with ExitStack() as stack:
@@ -109,7 +109,7 @@ def main():
             spectrum = _spectral_inputs(pcm, window, indices)
             t1 = perf_counter_ns()
             loop = backend == "loop"
-            out = (encode_loop if loop else encode)(Tensor(spectrum, device="XH2").realize()).numpy()
+            out = (encode_loop if loop else encode)(spectrum)
             t2 = perf_counter_ns()
             stats = {}
             tokens = decoders[backend](out, 68, stats=stats)

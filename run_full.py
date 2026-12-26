@@ -46,6 +46,31 @@ def make_encoder(folder, *, loop=False):
     return encode
 
 
+def make_replay(folder, *, loop=False):
+    """Reuse one fixed tinygrad input per serialized inference stream."""
+    graph = make_encoder(folder, loop=loop)
+    shape = tuple(json.loads((folder / "features.ports.json").read_text())["shape"])
+    # Bind once so repeat calls avoid creating and scheduling two tinygrad copy graphs.
+    tensor = Tensor.empty(*shape, device="XH2", dtype=dtypes.half).realize()
+    buf = tensor._buffer()
+    allocator = buf.allocator
+    storage = buf.get_storage().buf
+    output_shape, dtype = (LOOP_SHAPE, np.int32) if loop else ((1, 75, 640), np.float16)
+
+    def replay(spectrum):
+        if spectrum.shape != shape or spectrum.dtype != np.float16 or not spectrum.flags.c_contiguous:
+            raise ValueError(f"Expected contiguous FP16 spectral input {shape}")
+        allocator._copyin(storage, memoryview(spectrum).cast("B"))
+        result = graph(tensor)
+        if result.shape != output_shape or result.dtype != (dtypes.int32 if loop else dtypes.half):
+            raise RuntimeError("Unexpected XH2 graph output")
+        out = np.empty(output_shape, dtype)
+        allocator._copyout(memoryview(out).cast("B"), result.uop.buffer.get_storage().buf)
+        return out
+
+    return replay
+
+
 def inspect_stages(folder, spectrum, reference):
     with np.load(reference) as expected:
         value = spectrum
@@ -88,7 +113,7 @@ def main():
         mode = ("loop" if (folder / "decoder-loop.hmm").is_file() else
                 "fused" if (folder / "decoder-step.hmm").is_file() else "split")
     loop = mode == "loop"
-    encoder = make_encoder(folder, loop=loop)
+    replay = make_replay(folder, loop=loop)
     context = nullcontext(unpack_loop) if loop else open_decoder(folder, projected=True, fused=mode == "fused")
     with context as decode:
         setup_ms = (time.perf_counter() - start) * 1000
@@ -98,7 +123,7 @@ def main():
             t0 = time.perf_counter()
             spectrum = _spectral_inputs(pcm, window, indices)
             t1 = time.perf_counter()
-            out = encoder(Tensor(spectrum, device="XH2").realize()).numpy()
+            out = replay(spectrum)
             t2 = time.perf_counter()
             decoder_stats = {}
             tokens = decode(out, 68, stats=decoder_stats)

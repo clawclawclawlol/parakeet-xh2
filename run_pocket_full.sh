@@ -23,6 +23,23 @@ if [[ -n ${XH2_CPU_LIST:-} ]]; then
     runner="taskset -c $XH2_CPU_LIST $runner"
 fi
 pocket 'test -x venv/bin/python && test -f parakeet-tdt-0.6b-v3.nemo && test -f upstream/samples/hello.wav'
+if [[ $mode == --verify-replay ]]; then
+    tar -cf - check_loop.py compare_replay.py run_full.py xh2_backend/{device,runtime,features,decoder}.py | pocket 'tar -xf -'
+    pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u check_loop.py --extended"
+    pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u compare_replay.py" > .cache/replay-paired.json
+    upstream/.venv/bin/python - <<'CHECK'
+import json
+from pathlib import Path
+path = Path(".cache/replay-paired.json")
+data = json.loads(path.read_text())
+baseline = json.loads(Path("results/pocket-cpu-v3.json").read_text())
+if data["transcript"] != baseline["transcripts"][0]:
+    raise SystemExit("Replay differs from CPU reference")
+print(json.dumps(data["summary"], indent=2))
+path.replace("results/pocket-replay-latest.json")
+CHECK
+    exit 0
+fi
 if [[ $mode == --compare || $mode == --compare-xh2 ]]; then
     rounds=${XH2_RUNS:-30}
     [[ "$rounds" =~ ^[1-9][0-9]*$ ]] && (( rounds % 6 == 0 )) || {
@@ -70,7 +87,7 @@ elif [[ $mode == --loop-only ]]; then
         -C .cache full/decoder-loop.{hmm,ports.json} full/features.{hmm,ports.json,npz} | pocket 'tar -xf -'
     pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u check_loop.py"
 elif [[ $mode != --reuse-build && $mode != --reuse-device ]]; then
-    echo "Choose --compare, --compare-xh2, --loop-only, --build, --reuse-build or --reuse-device" >&2
+    echo "Choose --compare, --compare-xh2, --verify-replay, --loop-only, --build, --reuse-build or --reuse-device" >&2
     exit 1
 fi
 if [[ $mode != --loop-only ]]; then
