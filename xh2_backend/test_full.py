@@ -27,6 +27,47 @@ class TestFull(unittest.TestCase):
             program.close()
         self.assertEqual(events, [("install", manager), "unmap", ("load", manager), "unload", "free"])
 
+    def test_loop_boundary_and_guard(self):
+        raw = np.zeros(decoder.LOOP_SHAPE, dtype=np.int32)
+        words = raw.ravel()
+        words[:2] = 680, 68
+        words[2:682] = decoder.BLANK
+        words[11:682:10] = 17
+        trace, stats = [], {}
+        self.assertEqual(decoder.unpack_loop(raw, trace=trace, stats=stats), [17] * 68)
+        self.assertEqual(trace[:10], [(decoder.BLANK, 0)] * 9 + [(17, 0)])
+        self.assertEqual(stats["decisions"], 680)
+        self.assertEqual(stats["dispatches"], 1)
+        self.assertEqual(stats["uploads"], 0)
+
+    def test_loop_invalid_trace(self):
+        raw = np.zeros(decoder.LOOP_SHAPE, dtype=np.int32)
+        words = raw.ravel()
+        words[:2] = 17, 68
+        words[2:20] = (4 << 16) | decoder.BLANK
+        self.assertEqual(decoder.unpack_loop(raw), [])
+        for i, bad in [(0, 0), (0, 681), (0, 18), (0, 16), (1, 69),
+                       (2, 5 << 16), (2, -1), (2, decoder.BLANK + 1)]:
+            copy = raw.copy()
+            copy.ravel()[i] = bad
+            with self.assertRaises(RuntimeError):
+                decoder.unpack_loop(copy)
+        with self.assertRaises(ValueError):
+            decoder.unpack_loop(raw.astype(np.float32))
+
+    def test_spectral_bin_gather(self):
+        rng = np.random.default_rng(42)
+        audio = rng.normal(0, 0.01, 86699).astype(np.float32)
+        indices = rng.integers(0, 257, size=(128, 12))
+        window = np.hanning(400).astype(np.float32)
+        result = _spectral_inputs(audio, window, indices)
+        bins = _spectral_inputs(audio, window, np.arange(257))
+        compact = _spectral_inputs(audio, window, None)
+        np.testing.assert_array_equal(compact, bins[:, :, :256])
+        self.assertTrue(compact.flags.c_contiguous)
+        self.assertTrue(result.flags.c_contiguous)
+        np.testing.assert_array_equal(result, bins[:, :, indices])
+
     def test_fixed_length(self):
         with self.assertRaises(ValueError):
             _spectral_inputs(np.zeros(540 * 160), np.zeros(400), np.zeros((128, 12), dtype=int))

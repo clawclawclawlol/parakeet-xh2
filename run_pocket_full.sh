@@ -17,17 +17,26 @@ fi
 pocket() {
     ssh "${ssh_args[@]}" "$target" "cd '$remote' && $1"
 }
+runner=venv/bin/python
+if [[ -n ${XH2_CPU_LIST:-} ]]; then
+    [[ "$XH2_CPU_LIST" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "Expected comma-separated CPU numbers" >&2; exit 1; }
+    runner="taskset -c $XH2_CPU_LIST $runner"
+fi
 pocket 'test -x venv/bin/python && test -f parakeet-tdt-0.6b-v3.nemo && test -f upstream/samples/hello.wav'
-if [[ $mode == --compare ]]; then
-    # Studio must have Parakeet loaded. Supply auth through SSH stdin only.
+if [[ $mode == --compare || $mode == --compare-xh2 ]]; then
     rounds=${XH2_RUNS:-30}
     [[ "$rounds" =~ ^[1-9][0-9]*$ ]] && (( rounds % 6 == 0 )) || {
         echo "For --compare use a positive multiple of six runs" >&2
         exit 1
     }
     tar -cf - compare_local.py run_full.py xh2_backend/{device,runtime,features,decoder}.py | pocket 'tar -xf -'
-    upstream/.venv/bin/python -c 'from pathlib import Path; import json; print(json.loads((Path.home()/".local/tiiny/config.json").read_text())["account"]["authKey"])' |
-        pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' venv/bin/python -u compare_local.py --rounds $rounds" > .cache/comparison.json
+    if [[ $mode == --compare-xh2 ]]; then
+        pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u compare_local.py --xh2-only --rounds $rounds" > .cache/comparison.json
+    else
+        # Studio must have Parakeet loaded. Supply auth through SSH stdin only.
+        upstream/.venv/bin/python -c 'from pathlib import Path; import json; print(json.loads((Path.home()/".local/tiiny/config.json").read_text())["account"]["authKey"])' |
+            pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u compare_local.py --rounds $rounds" > .cache/comparison.json
+    fi
     upstream/.venv/bin/python - <<'CHECK'
 import json
 from pathlib import Path
@@ -49,32 +58,34 @@ if [[ $mode == --build ]]; then
     "$compiler" -m xh2_backend.features
     "$compiler" build_subsample.py
     "$compiler" -m xh2_backend.build_decoder
+    "$compiler" -m xh2_backend.build_loop
     new=$(mktemp -d .cache/encoder-export.XXXXXXXX)
     "$compiler" build_encoder.py --output "$new/encoder"
     if [[ -d .cache/full/encoder ]]; then
         mv .cache/full/encoder "$new/previous"
     fi
     mv "$new/encoder" .cache/full/
+elif [[ $mode == --loop-only ]]; then
+    tar -cf - check_loop.py run_full.py xh2_backend/{device,runtime,features,decoder}.py \
+        -C .cache full/decoder-loop.{hmm,ports.json} full/features.{hmm,ports.json,npz} | pocket 'tar -xf -'
+    pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u check_loop.py"
 elif [[ $mode != --reuse-build && $mode != --reuse-device ]]; then
-    echo "Choose --compare, --build, --reuse-build or --reuse-device" >&2
+    echo "Choose --compare, --compare-xh2, --loop-only, --build, --reuse-build or --reuse-device" >&2
     exit 1
 fi
-tar -cf - run_full.py xh2_backend/{device,runtime,features,decoder}.py | pocket 'tar -xf -'
-if [[ $mode != --reuse-device ]]; then
+if [[ $mode != --loop-only ]]; then
+    tar -cf - run_full.py xh2_backend/{device,runtime,features,decoder}.py | pocket 'tar -xf -'
+fi
+if [[ $mode == --build || $mode == --reuse-build ]]; then
     (
         cd .cache
-        tar -cf - full/{features,subsample,decoder-encode,decoder-predict,decoder-joint,decoder-step}.{hmm,ports.json} \
+        tar -cf - full/{features,subsample,decoder-encode,decoder-predict,decoder-joint,decoder-step,decoder-loop}.{hmm,ports.json} \
             full/features.npz full/decoder-embedding.npy full/encoder
     ) | pocket 'tar -xf -'
 fi
 runs=${XH2_RUNS:-5}
 [[ "$runs" =~ ^[1-9][0-9]*$ ]]
-pocket "sh -s -- $runs" <<'POCKET' > .cache/full-result.json
-set -eu
-export PYTHONPATH="$PWD/upstream:$PWD" OPENBLAS_NUM_THREADS=1
-export CACHEDB="$PWD/tinygrad.db" DEV=XH2
-venv/bin/python -u run_full.py --runs "$1" --check-alternate
-POCKET
+pocket "PYTHONPATH=upstream:. OPENBLAS_NUM_THREADS=1 DEV=XH2 CACHEDB='$remote/tinygrad.db' $runner -u run_full.py --runs $runs --check-alternate" > .cache/full-result.json
 upstream/.venv/bin/python - <<'PY'
 import json
 from pathlib import Path

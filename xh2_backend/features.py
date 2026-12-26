@@ -1,6 +1,7 @@
 """Parakeet features with host windowed FFT and XH2 sparse log-mel projection."""
 
 from contextlib import contextmanager
+import json
 from pathlib import Path
 import shutil
 
@@ -16,6 +17,17 @@ POWER_SCALE = 256
 FILTER_SCALE = 32
 
 
+def spectral_params(folder):
+    """Support both the compact power spectrum and earlier host-expanded packages."""
+    shape = json.loads((folder / "features.ports.json").read_text())["shape"]
+    with np.load(folder / "features.npz") as params:
+        if shape == [1, FRAMES, 256]:
+            return params["window"], None
+        if shape != [1, FRAMES, *params["indices"].shape]:
+            raise ValueError(f"Unknown XH2 spectral input shape {shape}")
+        return params["window"], params["indices"]
+
+
 def _spectral_inputs(audio, window, indices):
     """Prepare sparse FFT bins without quantizing quiet frequencies against loud ones."""
     audio = np.asarray(audio, dtype=np.float32)
@@ -29,15 +41,17 @@ def _spectral_inputs(audio, window, indices):
     power = (spectrum.real ** 2 + spectrum.imag ** 2) * POWER_SCALE
     if not np.isfinite(power).all() or power.max() > np.finfo(np.float16).max:
         raise ValueError("Spectral power exceeds the compiled FP16 range")
-    return np.ascontiguousarray(power[None, :, indices], dtype=np.float16)
+    if indices is None:
+        return np.ascontiguousarray(power[None, :, :256], dtype=np.float16)
+    # Convert the 257 distinct bins once before expanding to 128 x 12 entries.
+    return np.take(power.astype(np.float16)[None], indices, axis=2)
 
 
 @contextmanager
 def open_features(folder):
     """Keep the feature model loaded for multiple independent utterances."""
     folder = Path(folder)
-    with np.load(folder / "features.npz") as params:
-        window, indices = params["window"], params["indices"]
+    window, indices = spectral_params(folder)
     with XH2Program(folder / "features.hmm") as graph:
         def extract(audio):
             spectrum = _spectral_inputs(audio, window, indices)
@@ -81,6 +95,7 @@ def _build(folder, window, filters):
 
         add, mul, sub = hmir.BinaryType.Add, hmir.BinaryType.Mul, hmir.BinaryType.Sub
         coefficients = _constant((coeff * FILTER_SCALE).astype(np.float16)[None, None, :, :])
+        spectrum = hmir.GatherOp(fp16(1, FRAMES, MELS, count), spectrum, _constant(indices), 2).result
         weighted = binary(spectrum, coefficients, mul)
         mel = xh2.ReduceOp(fp16(1, FRAMES, MELS), weighted, [3], hmcc.ReduceType.Sum, keep_dim=False).result
         # Both the signal and log guard are scaled. Centering cancels log(scale).
@@ -94,7 +109,9 @@ def _build(folder, window, filters):
         normalized = binary(centered, inv_std, mul)
         return hmir.PadOp(fp16(1, BUCKET, MELS), normalized, [0, 0, 0], [0, BUCKET - FRAMES, 0], 0).result
 
-    program = sequence(log_mel, shape=(1, FRAMES, MELS, count))
+    if indices.max() >= 256:
+        raise ValueError("This bucket excludes the Nyquist bin")
+    program = sequence(log_mel, shape=(1, FRAMES, 256))
     path = build(program, options=BuildOptions(ncore=2, jobs=2), cache_dir=folder / "features-cache").hmm
     shutil.copyfile(path, folder / "features.hmm")
     shutil.copyfile(path.with_name("ports.json"), folder / "features.ports.json")

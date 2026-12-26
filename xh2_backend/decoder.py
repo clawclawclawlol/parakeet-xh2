@@ -13,6 +13,39 @@ MAX_SYMBOLS = 10
 HIDDEN = 640
 
 
+LOOP_SHAPE = (1, 1, 704)
+
+
+def unpack_loop(result, num_frames=68, *, stats=None, trace=None):
+    """Validate the bounded device trace, including the ten-symbol safety advance."""
+    if num_frames != 68 or result.shape != LOOP_SHAPE or result.dtype != np.int32:
+        raise ValueError("Expected the 68-frame XH2 decoder trace")
+    words = result.ravel()
+    count, end = int(words[0]), int(words[1])
+    if not 1 <= count <= num_frames * MAX_SYMBOLS:
+        raise RuntimeError(f"Bad decision count from XH2: {count}")
+    tokens = []
+    frame = symbols = 0
+    for word in words[2:2 + count].tolist():
+        token, duration = word & 65535, word >> 16
+        if token > BLANK or not 0 <= duration <= 4 or frame >= num_frames:
+            raise RuntimeError("Bad token or duration from XH2")
+        if trace is not None:
+            trace.append((token, duration))
+        if token != BLANK:
+            tokens.append(token)
+        symbols += 1
+        advance = duration + (symbols == MAX_SYMBOLS)
+        frame += advance
+        if advance:
+            symbols = 0
+    if frame != end or frame < num_frames:
+        raise RuntimeError("Incomplete XH2 decision trace")
+    if stats is not None:
+        stats.update(predictions=count, decisions=count, dispatches=1, uploads=0, downloads=1)
+    return tokens
+
+
 @contextmanager
 def open_decoder(folder: Path, *, projected: bool = False, fused: bool = False):
     """Reuse the predictor and joint. With projected=True accept [1,75,640] joint inputs."""
@@ -28,7 +61,7 @@ def open_decoder(folder: Path, *, projected: bool = False, fused: bool = False):
             predict = stack.enter_context(XH2Program(folder / "decoder-predict.hmm"))
             joint = stack.enter_context(XH2Program(folder / "decoder-joint.hmm"))
 
-        def transcribe(encoded: np.ndarray, num_frames: int = 68, *, stats=None) -> list[int]:
+        def transcribe(encoded: np.ndarray, num_frames: int = 68, *, stats=None, trace=None) -> list[int]:
             if not 0 <= num_frames <= 75:
                 raise ValueError(f"Expected 0 to 75 valid encoder frames, got {num_frames}")
             if not num_frames:
@@ -72,6 +105,8 @@ def open_decoder(folder: Path, *, projected: bool = False, fused: bool = False):
                     raise RuntimeError("Invalid XH2 joint token/duration logits")
                 token = int(logits[:BLANK + 1].argmax())
                 duration = int(logits[BLANK + 1:].argmax())
+                if trace is not None:
+                    trace.append((token, duration))
                 symbols += 1
                 if symbols == MAX_SYMBOLS:
                     duration += 1

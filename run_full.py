@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import json
+import os
+from contextlib import nullcontext
 from pathlib import Path
 import statistics
 import sys
@@ -10,8 +12,8 @@ import time
 import numpy as np
 from tinygrad import Device, Tensor, TinyJit, dtypes
 from xh2_backend.device import register, run_binary
-from xh2_backend.decoder import open_decoder
-from xh2_backend.features import _spectral_inputs
+from xh2_backend.decoder import LOOP_SHAPE, open_decoder, unpack_loop
+from xh2_backend.features import _spectral_inputs, spectral_params
 from xh2_backend.runtime import XH2Program
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "upstream"))
@@ -27,13 +29,16 @@ def stages(folder):
             (folder / "decoder-encode.hmm", (1, 75, 640))]
 
 
-def make_encoder(folder):
-    schedule = [(p, shape, hashlib.sha256(p.read_bytes()).hexdigest()) for p, shape in stages(folder)]
+def make_encoder(folder, *, loop=False):
+    programs = [(p, shape, dtypes.half) for p, shape in stages(folder)]
+    if loop:
+        programs.append((folder / "decoder-loop.hmm", LOOP_SHAPE, dtypes.int32))
+    schedule = [(p, shape, dtype, hashlib.sha256(p.read_bytes()).hexdigest()) for p, shape, dtype in programs]
 
     @TinyJit
     def encode(x):
-        for path, shape, digest in schedule:
-            x = run_binary(path, (x,), shape, dtypes.half, digest)
+        for path, shape, dtype, digest in schedule:
+            x = run_binary(path, (x,), shape, dtype, digest)
         return x.realize()
 
     # Start directly in capture to avoid installing a second copy of the model.
@@ -61,7 +66,7 @@ def main():
     parser.add_argument("--checkpoint", default="parakeet-tdt-0.6b-v3.nemo")
     parser.add_argument("--reference", type=Path, help="Compare intermediate tensors outside the benchmark")
     parser.add_argument("--runs", type=int, default=5)
-    parser.add_argument("--decoder", choices=["auto", "split", "fused"], default="auto")
+    parser.add_argument("--decoder", choices=["auto", "split", "fused", "loop"], default="auto")
     parser.add_argument("--check-alternate", action="store_true")
     args = parser.parse_args()
     if args.runs < 1:
@@ -74,14 +79,18 @@ def main():
         raise ValueError("This runner expects the complete 24-layer 75-frame XH2 program")
     audio = load_wav(args.audio)
     _, vocab = load_nemo_meta(args.checkpoint)
-    with np.load(folder / "features.npz") as params:
-        window, indices = params["window"], params["indices"]
+    window, indices = spectral_params(folder)
     if args.reference:
         inspect_stages(folder, _spectral_inputs(audio, window, indices), args.reference)
     start = time.perf_counter()
-    encoder = make_encoder(folder)
-    fused = args.decoder == "fused" or (args.decoder == "auto" and (folder / "decoder-step.hmm").is_file())
-    with open_decoder(folder, projected=True, fused=fused) as decode:
+    mode = args.decoder
+    if mode == "auto":
+        mode = ("loop" if (folder / "decoder-loop.hmm").is_file() else
+                "fused" if (folder / "decoder-step.hmm").is_file() else "split")
+    loop = mode == "loop"
+    encoder = make_encoder(folder, loop=loop)
+    context = nullcontext(unpack_loop) if loop else open_decoder(folder, projected=True, fused=mode == "fused")
+    with context as decode:
         setup_ms = (time.perf_counter() - start) * 1000
 
         def run(pcm):
@@ -95,15 +104,19 @@ def main():
             tokens = decode(out, 68, stats=decoder_stats)
             text = detokenize(tokens, vocab)
             t3 = time.perf_counter()
-            if not np.isfinite(out).all():
+            if not loop and not np.isfinite(out).all():
                 raise RuntimeError("Encoder produced non-finite projections")
             after = dev.dispatches, dev.uploads, dev.downloads, dev.loads
             dispatches, uploads, downloads, loads = (a-b for a, b in zip(after, before))
-            if (dispatches, uploads, downloads) != (4, 1, 1):
-                raise RuntimeError(f"Unexpected encoder transfers {before} -> {after}")
-            row = dict(total_ms=(t3-t0)*1000, spectral_ms=(t1-t0)*1000, encoder_ms=(t2-t1)*1000,
-                       decode_ms=(t3-t2)*1000, transcript=text, tokens=tokens, encoder_loads=loads,
-                       encoder_uploads=uploads, encoder_downloads=downloads, encoder_dispatches=dispatches, decoder=decoder_stats)
+            if (dispatches, uploads, downloads) != (4 + loop, 1, 1):
+                raise RuntimeError(f"Unexpected graph transfers {before} -> {after}")
+            row = dict(total_ms=(t3-t0)*1000, spectral_ms=(t1-t0)*1000, transcript=text, tokens=tokens,
+                       graph_loads=loads, graph_uploads=uploads, graph_downloads=downloads,
+                       graph_dispatches=dispatches, decoder=decoder_stats)
+            if loop:
+                row.update(encoder_decoder_ms=(t2-t1)*1000, unpack_text_ms=(t3-t2)*1000)
+            else:
+                row.update(encoder_ms=(t2-t1)*1000, decode_ms=(t3-t2)*1000)
             print(round(row["total_ms"], 2), "ms", text, file=sys.stderr, flush=True)
             return row
 
@@ -114,13 +127,14 @@ def main():
             if alternate["tokens"] == cold["tokens"]:
                 raise RuntimeError("Reversed audio yielded identical tokens")
         runs = [run(audio) for _ in range(args.runs)]
-        if any(row["tokens"] != cold["tokens"] or row["encoder_loads"] for row in runs):
+        if any(row["tokens"] != cold["tokens"] or row["graph_loads"] for row in runs):
             raise RuntimeError("Unstable token stream or model reload during replay")
     median = statistics.median(row["total_ms"] for row in runs)
     print(json.dumps(dict(model="parakeet-tdt-0.6b-v3", device="Tiiny Pocket XH2 + ARM",
                           audio=Path(args.audio).name, duration_s=len(audio)/16000,
                           valid_frames=68, padded_frames=75, layers=24, setup_ms=setup_ms,
-                          decoder="fused" if fused else "split",
+                          decoder=mode, cpu_affinity=sorted(os.sched_getaffinity(0)),
+                          spectral_gather="xh2" if indices is None else "arm",
                           cold=cold, reversed_audio=alternate, runs=runs, median_ms=median,
                           median_rtf=median*16/len(audio)), indent=2, allow_nan=False))
 

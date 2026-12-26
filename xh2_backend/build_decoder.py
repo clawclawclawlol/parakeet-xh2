@@ -57,6 +57,23 @@ def _compile(folder, name, shape, function, cores=1):
     print(f"Compiled {target}", flush=True)
 
 
+def prediction(weights, x, state, offset=0):
+    state_out = []
+    for layer in range(2):
+        h, c = _slice(state, offset + layer * 2), _slice(state, offset + 1 + layer * 2)
+        prefix = "decoder.prediction.dec_rnn.lstm."
+        wi, wh = (weights[f"{prefix}weight_{kind}_l{layer}"] for kind in ("ih", "hh"))
+        bi, bh = (weights[f"{prefix}bias_{kind}_l{layer}"] for kind in ("ih", "hh"))
+        gates = _linear(_concat(x, h), np.concatenate((wi, wh), axis=1), bi + bh)
+        i, f, g, o = (_slice(gates, j) for j in range(4))
+        sigmoid, tanh = hmir.UnaryFunc.Sigmoid, hmir.UnaryFunc.Tanh
+        c = _add(_mul(_activate(f, sigmoid), c), _mul(_activate(i, sigmoid), _activate(g, tanh)))
+        x = _mul(_activate(o, sigmoid), _activate(c, tanh))
+        state_out.extend((x, c))
+    projected = _linear(x, weights["joint.pred.weight"], weights["joint.pred.bias"])
+    return projected, *state_out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / ".cache/full")
@@ -78,31 +95,17 @@ def main():
         x = _activate(_add(_slice(inputs, 0), _slice(inputs, 1)), hmir.UnaryFunc.ReLU)
         return _linear(x, weights["joint.joint_net.2.weight"], weights["joint.joint_net.2.bias"])
 
-    def prediction(inputs):
-        x = _slice(inputs, 0)
-        state_out = []
-        for layer in range(2):
-            h, c = _slice(inputs, 1 + layer * 2), _slice(inputs, 2 + layer * 2)
-            prefix = "decoder.prediction.dec_rnn.lstm."
-            wi, wh = (weights[f"{prefix}weight_{kind}_l{layer}"] for kind in ("ih", "hh"))
-            bi, bh = (weights[f"{prefix}bias_{kind}_l{layer}"] for kind in ("ih", "hh"))
-            gates = _linear(_concat(x, h), np.concatenate((wi, wh), axis=1), bi + bh)
-            i, f, g, o = (_slice(gates, j) for j in range(4))
-            sigmoid, tanh = hmir.UnaryFunc.Sigmoid, hmir.UnaryFunc.Tanh
-            c = _add(_mul(_activate(f, sigmoid), c), _mul(_activate(i, sigmoid), _activate(g, tanh)))
-            x = _mul(_activate(o, sigmoid), _activate(c, tanh))
-            state_out.extend((x, c))
-        projected = _linear(x, weights["joint.pred.weight"], weights["joint.pred.bias"])
-        return projected, *state_out
+    def predict_input(inputs):
+        return prediction(weights, _slice(inputs, 0), inputs, offset=1)
 
     @block
     def predict(inputs):
-        return _concat(*prediction(inputs))
+        return _concat(*predict_input(inputs))
 
     @block
     def step(inputs):
         # The final 640 channels hold the current projected encoder frame.
-        projected, *states = prediction(inputs)
+        projected, *states = predict_input(inputs)
         x = _activate(_add(_slice(inputs, 5), projected), hmir.UnaryFunc.ReLU)
         logits = _linear(x, weights["joint.joint_net.2.weight"], weights["joint.joint_net.2.bias"])
         return _concat(*states, logits)

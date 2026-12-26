@@ -8,6 +8,7 @@ from io import BytesIO
 from itertools import permutations
 import json
 import math
+import os
 from pathlib import Path
 import random
 from statistics import median
@@ -17,8 +18,8 @@ from time import perf_counter_ns
 import wave
 
 import numpy as np
-from run_full import (register, Tensor, make_encoder, _spectral_inputs, load_nemo_meta,
-                      open_decoder, detokenize, Device)
+from run_full import (register, Tensor, make_encoder, _spectral_inputs, spectral_params, load_nemo_meta,
+                      open_decoder, detokenize, Device, unpack_loop)
 
 MODEL = "nvidia/Parakeet-TDT-0.6B-V3"
 API = "/v1/audio/transcriptions"
@@ -76,34 +77,39 @@ def handler(infer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rounds", type=int, default=30)
+    parser.add_argument("--xh2-only", action="store_true", help="Compare split, fused and device-loop decoders locally")
     args = parser.parse_args()
     if args.rounds < 6 or args.rounds % 6:
         parser.error("Use a positive multiple of six for balanced order")
-    key = sys.stdin.readline().strip()
-    if not key:
+    key = None if args.xh2_only else sys.stdin.readline().strip()
+    if not args.xh2_only and not key:
         raise ValueError("Missing Studio auth")
     register()
     audio = Path("upstream/samples/hello.wav").read_bytes()
     body = PREFIX + audio + SUFFIX
     folder = Path("full").resolve()
     _, vocab = load_nemo_meta("parakeet-tdt-0.6b-v3.nemo")
-    with np.load(folder / "features.npz") as params:
-        window, indices = params["window"], params["indices"]
+    window, indices = spectral_params(folder)
     dev = Device["XH2"]
     encode = make_encoder(folder)
-    names = ("studio", "split", "fused")
+    names = ("split" if args.xh2_only else "studio", "fused", "loop")
+    if not args.xh2_only and not (folder / "decoder-loop.hmm").is_file():
+        names = ("studio", "split", "fused")
+    encode_loop = make_encoder(folder, loop=True) if "loop" in names else None
     warmup, measurements = [], []
     expected = expected_tokens = None
     with ExitStack() as stack:
         decoders = {name: stack.enter_context(open_decoder(folder, projected=True, fused=name == "fused"))
-                    for name in names[1:]}
+                    for name in names if name in ("split", "fused")}
+        decoders["loop"] = unpack_loop
 
         def infer(pcm):
             before = dev.dispatches, dev.uploads, dev.downloads, dev.loads
             t0 = perf_counter_ns()
             spectrum = _spectral_inputs(pcm, window, indices)
             t1 = perf_counter_ns()
-            out = encode(Tensor(spectrum, device="XH2").realize()).numpy()
+            loop = backend == "loop"
+            out = (encode_loop if loop else encode)(Tensor(spectrum, device="XH2").realize()).numpy()
             t2 = perf_counter_ns()
             stats = {}
             tokens = decoders[backend](out, 68, stats=stats)
@@ -111,10 +117,15 @@ def main():
             t3 = perf_counter_ns()
             after = dev.dispatches, dev.uploads, dev.downloads, dev.loads
             delta = [a-b for a,b in zip(after, before)]
-            if delta[:3] != [4,1,1] or not np.isfinite(out).all():
+            if delta[:3] != [4 + loop, 1, 1] or (not loop and not np.isfinite(out).all()):
                 raise RuntimeError("Bad encoder output or transfer count")
-            return text, dict(spectral_ms=(t1-t0)/1e6, encoder_ms=(t2-t1)/1e6, decoder_ms=(t3-t2)/1e6,
-                              pcm_ms=(t3-t0)/1e6, loads=delta[3], calls=stats["dispatches"], tokens=tokens)
+            timing = dict(spectral_ms=(t1-t0)/1e6, pcm_ms=(t3-t0)/1e6, loads=delta[3],
+                          calls=stats["dispatches"], tokens=tokens)
+            if loop:
+                timing.update(encoder_decoder_ms=(t2-t1)/1e6, unpack_text_ms=(t3-t2)/1e6)
+            else:
+                timing.update(encoder_ms=(t2-t1)/1e6, decoder_ms=(t3-t2)/1e6)
+            return text, timing
 
         server = stack.enter_context(HTTPServer(("127.0.0.1", 0), handler(infer)))
         worker = threading.Thread(target=server.serve_forever, daemon=True)
@@ -152,9 +163,11 @@ def main():
         times = sorted(r["http_ms"] for r in rows)
         summary[name] = dict(median_ms=median(times), p95_ms=times[math.ceil(0.95 * len(times))-1])
         if name != "studio":
-            summary[name].update({k: median(r[k] for r in rows)
-                                  for k in ("spectral_ms","encoder_ms","decoder_ms","pcm_ms","calls")})
+            stages = ("encoder_decoder_ms", "unpack_text_ms") if name == "loop" else ("encoder_ms", "decoder_ms")
+            summary[name].update({k: median(r[k] for r in rows) for k in ("spectral_ms", *stages, "pcm_ms", "calls")})
     print(json.dumps(dict(model=MODEL, wav_sha256=sha256(audio).hexdigest(), rounds=args.rounds,
+                          cpu_affinity=sorted(os.sched_getaffinity(0)),
+                          spectral_gather="xh2" if indices is None else "arm",
                           timing="Pocket loopback HTTP, new connection through JSON text, one request at a time",
                           transcript=expected, xh2_tokens=expected_tokens, summary=summary, warmup=warmup,
                           measurements=measurements), indent=2, allow_nan=False))
